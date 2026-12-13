@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Liquid Glass OTP Verification</title>
+    <meta
+      name="description"
+      content="Interactive Liquid Glass 6-digit OTP verification UI built with pure HTML5, CSS3, and Vanilla JavaScript."
+    />
+    <meta property="og:title" content="Liquid Glass OTP Verification" />
+    <meta
+      property="og:description"
+      content="Interactive Liquid Glass 6-digit OTP verification UI built with pure HTML5, CSS3, and Vanilla JavaScript."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="script.js"></script>
+  </head>
+  <body>
+    <!-- Ambient dark-navy lighting, liquid blobs, and floating glass bubbles -->
+    <div class="ambient-scene" aria-hidden="true">
+      <div class="glow-orb glow-orb--cyan"></div>
+      <div class="glow-orb glow-orb--blue"></div>
+      <div class="glow-orb glow-orb--purple"></div>
+
+      <div class="liquid-shape liquid-shape--one"></div>
+      <div class="liquid-shape liquid-shape--two"></div>
+
+      <span class="bubble bubble--1"></span>
+      <span class="bubble bubble--2"></span>
+      <span class="bubble bubble--3"></span>
+      <span class="bubble bubble--4"></span>
+      <span class="bubble bubble--5"></span>
+      <span class="bubble bubble--6"></span>
+      <span class="bubble bubble--7"></span>
+    </div>
+
+    <main class="viewport-stage">
+      <section
+        class="glass-card"
+        id="verificationCard"
+        aria-labelledby="cardTitle"
+        aria-describedby="cardSubtitle"
+      >
+        <!-- Specular rim & liquid reflection layers -->
+        <div class="glass-card__sheen" aria-hidden="true"></div>
+        <div class="glass-card__aura" aria-hidden="true"></div>
+
+        <header class="card-header">
+          <div class="brand-seal" aria-hidden="true">
+            <svg
+              class="brand-seal__lock"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="4" y="11" width="16" height="10" rx="3"></rect>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              <circle cx="12" cy="16" r="1.25" fill="currentColor"></circle>
+            </svg>
+            <svg
+              class="brand-seal__check"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path class="checkmark-path" d="M5 12.5l4.5 4.5L19 7.5"></path>
+            </svg>
+          </div>
+
+          <p class="card-kicker">SECURE VERIFICATION</p>
+          <h1 class="card-title" id="cardTitle">Liquid Glass</h1>
+          <p class="card-subtitle" id="cardSubtitle">
+            Type a digit and watch the glass melt.
+          </p>
+        </header>
+
+        <form class="otp-form" id="otpForm" novalidate autocomplete="off">
+          <fieldset class="otp-fieldset">
+            <legend class="sr-only">Six-digit verification code</legend>
+
+            <div class="otp-grid" id="otpGrid" role="group" aria-label="6-digit OTP inputs">
+              <div class="otp-slot" data-index="0">
+                <label class="sr-only" for="otp-0">Digit 1 of 6</label>
+                <input
+                  id="otp-0"
+                  class="otp-input"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  aria-label="Digit 1 of 6"
+                  data-index="0"
+                />
+                <span class="otp-melt" aria-hidden="true"></span>
+                <span class="otp-ripple-layer" aria-hidden="true"></span>
+              </div>
+
+              <div class="otp-slot" data-index="1">
+                <label class="sr-only" for="otp-1">Digit 2 of 6</label>
+                <input
+                  id="otp-1"
+                  class="otp-input"
+                  type="text"
+                  inputmode="numeric"
+                  aria-label="Digit 2 of 6"
+                  data-index="1"
+                />
+                <span class="otp-melt" aria-hidden="true"></span>
+                <span class="otp-ripple-layer" aria-hidden="true"></span>
+              </div>
+
+              <div class="otp-slot" data-index="2">
+                <label class="sr-only" for="otp-2">Digit 3 of 6</label>
+                <input
+                  id="otp-2"
+                  class="otp-input"
+                  type="text"
+                  inputmode="numeric"
+                  aria-label="Digit 3 of 6"
+                  data-index="2"
+                />
+                <span class="otp-melt" aria-hidden="true"></span>
+                <span class="otp-ripple-layer" aria-hidden="true"></span>
+              </div>
+
+              <div class="otp-slot" data-index="3">
+                <label class="sr-only" for="otp-3">Digit 4 of 6</label>
+                <input
+                  id="otp-3"
+                  class="otp-input"
+                  type="text"
+                  inputmode="numeric"
+                  aria-label="Digit 4 of 6"
+                  data-index="3"
+                />
+                <span class="otp-melt" aria-hidden="true"></span>
+                <span class="otp-ripple-layer" aria-hidden="true"></span>
+              </div>
+
+              <div class="otp-slot" data-index="4">
+                <label class="sr-only" for="otp-4">Digit 5 of 6</label>
+                <input
+                  id="otp-4"
+                  class="otp-input"
+                  type="text"
+                  inputmode="numeric"
+                  aria-label="Digit 5 of 6"
+                  data-index="4"
+                />
+                <span class="otp-melt" aria-hidden="true"></span>
+                <span class="otp-ripple-layer" aria-hidden="true"></span>
+              </div>
+
+              <div class="otp-slot" data-index="5">
+                <label class="sr-only" for="otp-5">Digit 6 of 6</label>
+                <input
+                  id="otp-5"
+                  class="otp-input"
+                  type="text"
+                  inputmode="numeric"
+                  aria-label="Digit 6 of 6"
+                  data-index="5"
+                />
+                <span class="otp-melt" aria-hidden="true"></span>
+                <span class="otp-ripple-layer" aria-hidden="true"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Verification Status Message -->
+          <div
+            class="status-banner"
+            id="statusBanner"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="status-banner__icon" id="statusIcon" aria-hidden="true">
+              <svg
+                class="icon-info"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 11v5"></path>
+                <circle cx="12" cy="8" r="0.75" fill="currentColor"></circle>
+              </svg>
+              <svg
+                class="icon-success"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="9"></circle>
+                <path class="status-check-path" d="M8.5 12.5l2.5 2.5 4.8-5"></path>
+              </svg>
+              <svg
+                class="icon-error"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M15 9l-6 6M9 9l6 6"></path>
+              </svg>
+            </span>
+            <span class="status-banner__text" id="statusText">
+              Enter 6 digits or paste your code
+            </span>
+          </div>
+
+          <!-- Action Controls -->
+          <div class="actions-grid">
+            <button
+              type="button"
+              class="btn btn--secondary"
+              id="resetBtn"
+            >
+              RESET
+            </button>
+            <button
+              type="submit"
+              class="btn btn--primary"
+              id="verifyBtn"
+            >
+              VERIFY
+            </button>
+          </div>
+
+          <div class="demo-row">
+            <button
+              type="button"
+              class="btn btn--demo"
+              id="demoBtn"
+              aria-label="Autofill demo code 123456"
+            >
+              <span class="demo-label">DEMO CODE:</span>
+              <span class="demo-value">123456</span>
+            </button>
+          </div>
+        </form>
+
+        <footer class="card-footer">
+          <p class="tech-stack">
+            <span>CodeZeru</span>
+          </p>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>

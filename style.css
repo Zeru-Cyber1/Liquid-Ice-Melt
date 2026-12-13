@@ -1,0 +1,1326 @@
+/* ==========================================================================
+   Liquid Glass OTP Input Animation — Pure CSS3
+   Apple-inspired frosted glassmorphism, neon light trails & fluid motion
+   ========================================================================== */
+
+@property --trail-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+:root {
+  /* Deep navy & obsidian canvas */
+  --bg-void: #02050f;
+  --bg-navy: #070e24;
+  --bg-indigo: #0d1638;
+
+  /* Liquid Glass surfaces */
+  --glass-surface: rgba(12, 20, 46, 0.54);
+  --glass-surface-strong: rgba(16, 27, 60, 0.72);
+  --glass-slot-bg: rgba(255, 255, 255, 0.055);
+  --glass-slot-filled: rgba(34, 211, 238, 0.09);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-rim: rgba(255, 255, 255, 0.28);
+
+  /* Typography */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* Neon & Semantic Accents */
+  --accent-cyan: #22d3ee;
+  --accent-blue: #3b82f6;
+  --accent-purple: #a855f7;
+  --accent-success: #2dd4bf;
+  --accent-success-bright: #34d399;
+  --accent-error: #fb7185;
+  --accent-error-deep: #f43f5e;
+
+  /* Type families */
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+
+  /* Motion curves */
+  --ease-liquid: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Base & Reset
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: radial-gradient(
+      ellipse 90% 70% at 15% 15%,
+      rgba(34, 211, 238, 0.12),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 80% 70% at 85% 80%,
+      rgba(168, 85, 247, 0.14),
+      transparent 55%
+    ),
+    linear-gradient(155deg, var(--bg-void) 0%, var(--bg-navy) 52%, #030714 100%);
+  background-attachment: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Ambient Background Lighting, Liquid Blobs & Floating Glass Bubbles
+   -------------------------------------------------------------------------- */
+.ambient-scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(88px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.glow-orb--cyan {
+  width: clamp(260px, 38vw, 520px);
+  height: clamp(260px, 38vw, 520px);
+  top: -10%;
+  left: -6%;
+  background: radial-gradient(
+    circle,
+    rgba(34, 211, 238, 0.45) 0%,
+    rgba(59, 130, 246, 0.16) 55%,
+    transparent 75%
+  );
+  animation: orbDriftOne 18s ease-in-out infinite alternate;
+}
+
+.glow-orb--blue {
+  width: clamp(280px, 42vw, 560px);
+  height: clamp(280px, 42vw, 560px);
+  top: 38%;
+  left: 52%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(59, 130, 246, 0.28) 0%,
+    rgba(37, 99, 235, 0.1) 55%,
+    transparent 76%
+  );
+  animation: orbDriftTwo 22s ease-in-out infinite alternate;
+}
+
+.glow-orb--purple {
+  width: clamp(260px, 40vw, 540px);
+  height: clamp(260px, 40vw, 540px);
+  bottom: -12%;
+  right: -6%;
+  background: radial-gradient(
+    circle,
+    rgba(168, 85, 247, 0.44) 0%,
+    rgba(139, 92, 246, 0.14) 55%,
+    transparent 76%
+  );
+  animation: orbDriftThree 20s ease-in-out infinite alternate;
+}
+
+/* Morphing organic liquid glass shapes behind card */
+.liquid-shape {
+  position: absolute;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 18px rgba(255, 255, 255, 0.14),
+    0 24px 60px rgba(0, 0, 0, 0.35);
+  will-change: transform, border-radius;
+}
+
+.liquid-shape--one {
+  width: clamp(160px, 22vw, 290px);
+  height: clamp(160px, 22vw, 290px);
+  top: 12%;
+  right: 11%;
+  background: linear-gradient(
+    135deg,
+    rgba(34, 211, 238, 0.18),
+    rgba(59, 130, 246, 0.06) 60%,
+    rgba(168, 85, 247, 0.14)
+  );
+  border-radius: 58% 42% 64% 36% / 44% 58% 42% 56%;
+  animation: liquidMorphOne 16s ease-in-out infinite;
+}
+
+.liquid-shape--two {
+  width: clamp(150px, 20vw, 260px);
+  height: clamp(150px, 20vw, 260px);
+  bottom: 10%;
+  left: 10%;
+  background: linear-gradient(
+    145deg,
+    rgba(168, 85, 247, 0.18),
+    rgba(34, 211, 238, 0.08) 65%,
+    rgba(255, 255, 255, 0.04)
+  );
+  border-radius: 42% 58% 36% 64% / 56% 38% 62% 44%;
+  animation: liquidMorphTwo 19s ease-in-out infinite;
+}
+
+/* Floating glass bubbles */
+.bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 28%,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(103, 232, 249, 0.12) 32%,
+    rgba(168, 85, 247, 0.06) 68%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.25),
+    0 8px 24px rgba(2, 6, 23, 0.35);
+  will-change: transform, opacity;
+}
+
+.bubble--1 {
+  width: 68px;
+  height: 68px;
+  left: 12%;
+  top: 22%;
+  animation: bubbleFloat 13s ease-in-out infinite;
+}
+
+.bubble--2 {
+  width: 36px;
+  height: 36px;
+  left: 24%;
+  bottom: 24%;
+  animation: bubbleFloat 10s ease-in-out -3s infinite;
+}
+
+.bubble--3 {
+  width: 92px;
+  height: 92px;
+  right: 16%;
+  bottom: 18%;
+  animation: bubbleFloat 16s ease-in-out -5s infinite;
+}
+
+.bubble--4 {
+  width: 28px;
+  height: 28px;
+  right: 26%;
+  top: 24%;
+  animation: bubbleFloat 9s ease-in-out -2s infinite;
+}
+
+.bubble--5 {
+  width: 48px;
+  height: 48px;
+  left: 8%;
+  bottom: 42%;
+  animation: bubbleFloat 14s ease-in-out -7s infinite;
+}
+
+.bubble--6 {
+  width: 22px;
+  height: 22px;
+  left: 46%;
+  top: 10%;
+  animation: bubbleFloat 11s ease-in-out -4s infinite;
+}
+
+.bubble--7 {
+  width: 42px;
+  height: 42px;
+  right: 8%;
+  top: 52%;
+  animation: bubbleFloat 12s ease-in-out -6s infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Main Stage & Frosted Liquid Glass Verification Card
+   -------------------------------------------------------------------------- */
+.viewport-stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 100dvh;
+  padding: clamp(1rem, 3vw, 2.25rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.glass-card {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  padding: clamp(1.75rem, 4.5vw, 2.75rem) clamp(1.25rem, 4.2vw, 2.5rem);
+  border-radius: 30px;
+  background: linear-gradient(
+    145deg,
+    rgba(22, 34, 72, 0.56) 0%,
+    rgba(10, 17, 40, 0.62) 55%,
+    rgba(16, 22, 52, 0.54) 100%
+  );
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  box-shadow: 0 32px 72px -12px rgba(0, 0, 0, 0.68),
+    0 0 64px -18px rgba(34, 211, 238, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  animation: cardFloat 7s ease-in-out infinite;
+  transition: box-shadow 0.45s var(--ease-liquid),
+    background 0.45s var(--ease-liquid),
+    transform 0.45s var(--ease-liquid);
+}
+
+/* Animated luminous gradient border trail around the card */
+.glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--trail-angle),
+    rgba(34, 211, 238, 0.68) 0deg,
+    rgba(59, 130, 246, 0.32) 70deg,
+    rgba(255, 255, 255, 0.14) 130deg,
+    rgba(168, 85, 247, 0.66) 210deg,
+    rgba(59, 130, 246, 0.24) 290deg,
+    rgba(34, 211, 238, 0.68) 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: borderTrailSpin 10s linear infinite;
+  transition: opacity 0.4s ease;
+}
+
+/* Diagonal liquid glass specular highlight sweep */
+.glass-card__sheen {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 36%,
+    rgba(255, 255, 255, 0.08) 46%,
+    rgba(103, 232, 249, 0.14) 50%,
+    rgba(255, 255, 255, 0.06) 54%,
+    transparent 64%
+  );
+  transform: translateX(-60%) rotate(8deg);
+  pointer-events: none;
+  animation: glassSheenSweep 9s ease-in-out infinite;
+}
+
+/* Internal ambient aura inside card */
+.glass-card__aura {
+  position: absolute;
+  top: -80px;
+  left: 50%;
+  width: 320px;
+  height: 180px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(34, 211, 238, 0.2) 0%,
+    rgba(168, 85, 247, 0.12) 45%,
+    transparent 72%
+  );
+  filter: blur(26px);
+  pointer-events: none;
+  transition: background 0.5s var(--ease-liquid), opacity 0.5s ease;
+}
+
+/* Success transformation for the card */
+.glass-card.is-success {
+  box-shadow: 0 32px 80px -12px rgba(0, 0, 0, 0.68),
+    0 0 84px -10px rgba(45, 212, 191, 0.36),
+    inset 0 1px 0 rgba(167, 243, 208, 0.42),
+    inset 0 -1px 0 rgba(45, 212, 191, 0.18);
+  background: linear-gradient(
+    145deg,
+    rgba(14, 48, 58, 0.62) 0%,
+    rgba(8, 26, 44, 0.66) 55%,
+    rgba(12, 38, 52, 0.58) 100%
+  );
+}
+
+.glass-card.is-success::before {
+  background: conic-gradient(
+    from var(--trail-angle),
+    rgba(52, 211, 153, 0.85) 0deg,
+    rgba(34, 211, 238, 0.72) 120deg,
+    rgba(167, 243, 208, 0.4) 220deg,
+    rgba(52, 211, 153, 0.85) 360deg
+  );
+}
+
+.glass-card.is-success .glass-card__aura {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(52, 211, 153, 0.32) 0%,
+    rgba(34, 211, 238, 0.18) 50%,
+    transparent 74%
+  );
+}
+
+/* Error state aura for the card */
+.glass-card.is-error {
+  box-shadow: 0 32px 76px -12px rgba(0, 0, 0, 0.68),
+    0 0 72px -12px rgba(244, 63, 94, 0.34),
+    inset 0 1px 0 rgba(254, 205, 211, 0.32);
+}
+
+.glass-card.is-error::before {
+  background: conic-gradient(
+    from var(--trail-angle),
+    rgba(251, 113, 133, 0.85) 0deg,
+    rgba(244, 63, 94, 0.52) 120deg,
+    rgba(232, 121, 249, 0.55) 240deg,
+    rgba(251, 113, 133, 0.85) 360deg
+  );
+}
+
+/* --------------------------------------------------------------------------
+   Card Header & Brand Seal
+   -------------------------------------------------------------------------- */
+.card-header {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin-bottom: clamp(1.5rem, 3.6vw, 2rem);
+}
+
+.brand-seal {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1.05rem;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  color: #67e8f9;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0.04)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32),
+    0 0 24px rgba(34, 211, 238, 0.2),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  transition: transform 0.45s var(--ease-elastic),
+    background 0.45s var(--ease-liquid),
+    border-color 0.45s ease,
+    box-shadow 0.45s ease,
+    color 0.35s ease;
+}
+
+.brand-seal svg {
+  width: 26px;
+  height: 26px;
+  position: absolute;
+  transition: opacity 0.32s ease, transform 0.42s var(--ease-elastic);
+}
+
+.brand-seal__lock {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.brand-seal__check {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.checkmark-path {
+  stroke-dasharray: 28;
+  stroke-dashoffset: 28;
+  transition: stroke-dashoffset 0.55s var(--ease-liquid) 0.1s;
+}
+
+.glass-card.is-success .brand-seal {
+  color: #6ee7b7;
+  background: linear-gradient(
+    145deg,
+    rgba(52, 211, 153, 0.28),
+    rgba(34, 211, 238, 0.14)
+  );
+  border-color: rgba(110, 231, 183, 0.55);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35),
+    0 0 32px rgba(52, 211, 153, 0.42),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  transform: scale(1.08);
+}
+
+.glass-card.is-success .brand-seal__lock {
+  opacity: 0;
+  transform: scale(0.5) rotate(-18deg);
+}
+
+.glass-card.is-success .brand-seal__check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.glass-card.is-success .checkmark-path {
+  stroke-dashoffset: 0;
+}
+
+.glass-card.is-error .brand-seal {
+  color: #fda4af;
+  border-color: rgba(251, 113, 133, 0.55);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32),
+    0 0 26px rgba(244, 63, 94, 0.32);
+}
+
+.card-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #67e8f9;
+  margin-bottom: 0.45rem;
+}
+
+.card-title {
+  font-size: clamp(1.85rem, 4.2vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-wrap: balance;
+  background: linear-gradient(180deg, #ffffff 15%, #cbd5e1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 0.5rem;
+}
+
+.card-subtitle {
+  font-size: clamp(0.92rem, 2.2vw, 0.98rem);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* --------------------------------------------------------------------------
+   OTP Six-Digit Grid & Liquid Melt Input Slots
+   -------------------------------------------------------------------------- */
+.otp-form {
+  position: relative;
+  z-index: 2;
+}
+
+.otp-fieldset {
+  border: 0;
+  margin-bottom: 1.25rem;
+}
+
+.otp-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(0.38rem, 1.8vw, 0.72rem);
+  width: 100%;
+}
+
+.otp-grid.is-shaking {
+  animation: horizontalShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.otp-slot {
+  position: relative;
+  height: clamp(56px, 14vw, 68px);
+  border-radius: 16px;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2),
+    inset 0 -8px 16px rgba(2, 6, 23, 0.38),
+    0 8px 20px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  transition: transform 0.28s var(--ease-elastic),
+    border-color 0.24s ease,
+    box-shadow 0.28s var(--ease-liquid),
+    background 0.28s ease,
+    border-radius 0.35s var(--ease-liquid);
+}
+
+/* Neon gradient border glow on active focus */
+.otp-slot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.75px;
+  background: linear-gradient(
+    135deg,
+    var(--accent-cyan),
+    var(--accent-blue) 45%,
+    var(--accent-purple)
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+/* Subtle top specular reflection inside each glass cell */
+.otp-slot::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 14%;
+  right: 14%;
+  height: 32%;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.otp-slot:hover {
+  border-color: rgba(103, 232, 249, 0.35);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.045) 100%
+  );
+}
+
+.otp-slot.is-focused {
+  transform: translateY(-2px) scale(1.035);
+  border-color: transparent;
+  background: linear-gradient(
+    160deg,
+    rgba(34, 211, 238, 0.14) 0%,
+    rgba(59, 130, 246, 0.08) 55%,
+    rgba(168, 85, 247, 0.1) 100%
+  );
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.28),
+    0 0 24px rgba(34, 211, 238, 0.38),
+    0 12px 24px rgba(2, 6, 23, 0.5),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.otp-slot.is-focused::before {
+  opacity: 1;
+}
+
+.otp-slot.is-filled {
+  background: linear-gradient(
+    160deg,
+    rgba(34, 211, 238, 0.12) 0%,
+    rgba(59, 130, 246, 0.06) 100%
+  );
+  border-color: rgba(103, 232, 249, 0.42);
+}
+
+/* Liquid melting animation triggered when a digit is typed or pasted */
+.otp-slot.is-melting {
+  animation: liquidTileMelt 0.54s var(--ease-liquid);
+}
+
+.otp-melt {
+  position: absolute;
+  inset: -20%;
+  border-radius: 42%;
+  background: radial-gradient(
+    circle at 50% 25%,
+    rgba(103, 232, 249, 0.65) 0%,
+    rgba(59, 130, 246, 0.38) 40%,
+    rgba(168, 85, 247, 0.35) 70%,
+    transparent 85%
+  );
+  filter: blur(8px);
+  opacity: 0;
+  transform: translateY(-75%) scale(0.55);
+  pointer-events: none;
+}
+
+.otp-slot.is-melting .otp-melt {
+  animation: meltWave 0.56s var(--ease-liquid) forwards;
+}
+
+/* Ripple layer inside OTP slot */
+.otp-ripple-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.otp-ripple {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(34, 211, 238, 0.36) 45%,
+    rgba(168, 85, 247, 0.12) 75%,
+    transparent 100%
+  );
+  animation: liquidRipple 0.58s var(--ease-liquid) forwards;
+  pointer-events: none;
+}
+
+/* Actual numeric input element */
+.otp-input {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: clamp(1.35rem, 4.2vw, 1.75rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  caret-color: var(--accent-cyan);
+  text-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.otp-input:focus-visible {
+  outline: none;
+}
+
+/* Success state on OTP boxes */
+.glass-card.is-success .otp-slot {
+  border-color: rgba(52, 211, 153, 0.65);
+  background: linear-gradient(
+    160deg,
+    rgba(52, 211, 153, 0.2) 0%,
+    rgba(34, 211, 238, 0.1) 100%
+  );
+  box-shadow: 0 0 24px rgba(45, 212, 191, 0.32),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  animation: successBoxPulse 0.55s var(--ease-elastic) backwards;
+}
+
+.glass-card.is-success .otp-slot:nth-child(1) {
+  animation-delay: 0ms;
+}
+.glass-card.is-success .otp-slot:nth-child(2) {
+  animation-delay: 45ms;
+}
+.glass-card.is-success .otp-slot:nth-child(3) {
+  animation-delay: 90ms;
+}
+.glass-card.is-success .otp-slot:nth-child(4) {
+  animation-delay: 135ms;
+}
+.glass-card.is-success .otp-slot:nth-child(5) {
+  animation-delay: 180ms;
+}
+.glass-card.is-success .otp-slot:nth-child(6) {
+  animation-delay: 225ms;
+}
+
+.glass-card.is-success .otp-input {
+  color: #ecfdf5;
+  text-shadow: 0 0 20px rgba(52, 211, 153, 0.65);
+}
+
+/* Error state on OTP boxes (red/pink glowing border) */
+.otp-slot.is-error {
+  border-color: rgba(251, 113, 133, 0.88);
+  background: linear-gradient(
+    160deg,
+    rgba(244, 63, 94, 0.2) 0%,
+    rgba(190, 24, 93, 0.1) 100%
+  );
+  box-shadow: 0 0 22px rgba(244, 63, 94, 0.38),
+    inset 0 1px 1px rgba(254, 205, 211, 0.26);
+}
+
+.otp-slot.is-error::before {
+  background: linear-gradient(135deg, #fb7185, #f43f5e, #ec4899);
+  opacity: 0.9;
+}
+
+.otp-slot.is-error .otp-input {
+  color: #ffe4e6;
+  caret-color: #fb7185;
+  text-shadow: 0 0 16px rgba(251, 113, 133, 0.55);
+}
+
+/* --------------------------------------------------------------------------
+   Verification Status Banner
+   -------------------------------------------------------------------------- */
+.status-banner {
+  min-height: 44px;
+  padding: 0.6rem 0.95rem;
+  margin-bottom: 1.25rem;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease,
+    box-shadow 0.3s ease, transform 0.3s var(--ease-liquid);
+}
+
+.status-banner__icon {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-banner__icon svg {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.25s ease, transform 0.3s var(--ease-elastic);
+}
+
+.status-banner:not(.is-success):not(.is-error) .icon-info {
+  opacity: 0.85;
+  transform: scale(1);
+  color: #67e8f9;
+}
+
+.status-banner.is-success {
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.42);
+  box-shadow: 0 0 26px rgba(45, 212, 191, 0.22);
+}
+
+.status-banner.is-success .icon-success {
+  opacity: 1;
+  transform: scale(1);
+  color: #34d399;
+}
+
+.status-check-path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 0.45s var(--ease-liquid) 0.12s;
+}
+
+.status-banner.is-success .status-check-path {
+  stroke-dashoffset: 0;
+}
+
+.status-banner.is-error {
+  color: #fecdd3;
+  background: rgba(244, 63, 94, 0.14);
+  border-color: rgba(251, 113, 133, 0.45);
+  box-shadow: 0 0 24px rgba(244, 63, 94, 0.22);
+}
+
+.status-banner.is-error .icon-error {
+  opacity: 1;
+  transform: scale(1);
+  color: #fb7185;
+}
+
+/* --------------------------------------------------------------------------
+   Interactive Buttons (RESET, VERIFY, DEMO CODE: 123456)
+   -------------------------------------------------------------------------- */
+.actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.demo-row {
+  display: flex;
+  justify-content: center;
+}
+
+.btn {
+  position: relative;
+  min-height: 46px;
+  padding: 0.75rem 1.2rem;
+  border-radius: 14px;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s var(--ease-liquid),
+    box-shadow 0.24s var(--ease-liquid),
+    background 0.24s ease,
+    border-color 0.24s ease,
+    color 0.24s ease;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+/* Secondary Glass Button (RESET) */
+.btn--secondary {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 6px 18px rgba(0, 0, 0, 0.26);
+}
+
+.btn--secondary:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+/* Primary Liquid Cyan-Blue-Purple Button (VERIFY) */
+.btn--primary {
+  color: #ffffff;
+  background: linear-gradient(
+    135deg,
+    rgba(34, 211, 238, 0.9) 0%,
+    rgba(59, 130, 246, 0.92) 52%,
+    rgba(139, 92, 246, 0.92) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 10px 28px -4px rgba(59, 130, 246, 0.48),
+    0 0 22px rgba(34, 211, 238, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.btn--primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 75%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.6s var(--ease-liquid);
+}
+
+.btn--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px -4px rgba(34, 211, 238, 0.5),
+    0 0 30px rgba(168, 85, 247, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52);
+}
+
+.btn--primary:hover::after {
+  transform: translateX(120%);
+}
+
+/* Demo Code Button (DEMO CODE: 123456) */
+.btn--demo {
+  width: 100%;
+  min-height: 44px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.45);
+  border-color: rgba(103, 232, 249, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.btn--demo .demo-value {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #67e8f9;
+  letter-spacing: 0.14em;
+}
+
+.btn--demo:hover {
+  color: #ffffff;
+  background: rgba(34, 211, 238, 0.12);
+  border-color: rgba(103, 232, 249, 0.5);
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.2);
+  transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   Card Footer (Clean Unboxed Tech Label)
+   -------------------------------------------------------------------------- */
+.card-footer {
+  position: relative;
+  z-index: 2;
+  margin-top: 1.45rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+.tech-stack {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Keyframes
+   -------------------------------------------------------------------------- */
+@keyframes borderTrailSpin {
+  0% {
+    --trail-angle: 0deg;
+  }
+  100% {
+    --trail-angle: 360deg;
+  }
+}
+
+@keyframes cardFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes glassSheenSweep {
+  0%,
+  58% {
+    transform: translateX(-75%) rotate(8deg);
+    opacity: 0;
+  }
+  72% {
+    opacity: 0.9;
+  }
+  92%,
+  100% {
+    transform: translateX(75%) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+@keyframes orbDriftOne {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(45px, 32px) scale(1.1);
+  }
+}
+
+@keyframes orbDriftTwo {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    transform: translate(-44%, -56%) scale(1.12);
+  }
+}
+
+@keyframes orbDriftThree {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(-42px, -28px) scale(1.08);
+  }
+}
+
+@keyframes liquidMorphOne {
+  0%,
+  100% {
+    border-radius: 58% 42% 64% 36% / 44% 58% 42% 56%;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  33% {
+    border-radius: 44% 56% 48% 52% / 58% 42% 58% 42%;
+    transform: translate(-18px, 16px) rotate(12deg);
+  }
+  66% {
+    border-radius: 64% 36% 42% 58% / 48% 62% 38% 52%;
+    transform: translate(12px, -14px) rotate(-10deg);
+  }
+}
+
+@keyframes liquidMorphTwo {
+  0%,
+  100% {
+    border-radius: 42% 58% 36% 64% / 56% 38% 62% 44%;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  40% {
+    border-radius: 60% 40% 54% 46% / 42% 58% 44% 56%;
+    transform: translate(18px, -16px) rotate(-14deg);
+  }
+  75% {
+    border-radius: 48% 52% 62% 38% / 54% 46% 52% 48%;
+    transform: translate(-12px, 12px) rotate(10deg);
+  }
+}
+
+@keyframes bubbleFloat {
+  0%,
+  100% {
+    transform: translateY(0px) translateX(0px) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateY(-22px) translateX(10px) scale(1.06);
+    opacity: 0.95;
+  }
+}
+
+@keyframes liquidTileMelt {
+  0% {
+    transform: scale(1);
+    border-radius: 16px;
+  }
+  28% {
+    transform: scale(1.08, 0.92);
+    border-radius: 22px 14px 20px 15px;
+  }
+  58% {
+    transform: scale(0.96, 1.05);
+    border-radius: 14px 21px 15px 20px;
+  }
+  100% {
+    transform: scale(1);
+    border-radius: 16px;
+  }
+}
+
+@keyframes meltWave {
+  0% {
+    opacity: 0.95;
+    transform: translateY(-75%) scale(0.55);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translateY(8%) scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(65%) scale(1.35);
+  }
+}
+
+@keyframes liquidRipple {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(5.4);
+  }
+}
+
+@keyframes horizontalShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  16% {
+    transform: translateX(-9px);
+  }
+  32% {
+    transform: translateX(8px);
+  }
+  48% {
+    transform: translateX(-6px);
+  }
+  64% {
+    transform: translateX(5px);
+  }
+  80% {
+    transform: translateX(-3px);
+  }
+}
+
+@keyframes successBoxPulse {
+  0% {
+    transform: scale(0.94);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints (Tablets, Android Smartphones & iPhones)
+   -------------------------------------------------------------------------- */
+@media (max-width: 520px) {
+  .viewport-stage {
+    padding: 1rem 0.85rem;
+  }
+
+  .glass-card {
+    border-radius: 24px;
+    padding: 1.6rem 1.05rem 1.35rem;
+  }
+
+  .otp-grid {
+    gap: 0.38rem;
+  }
+
+  .otp-slot {
+    height: 54px;
+    border-radius: 13px;
+  }
+
+  .actions-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .liquid-shape--one,
+  .liquid-shape--two {
+    opacity: 0.65;
+  }
+}
+
+@media (max-width: 375px) {
+  .glass-card {
+    padding: 1.4rem 0.85rem 1.2rem;
+  }
+
+  .otp-grid {
+    gap: 0.3rem;
+  }
+
+  .otp-slot {
+    height: 50px;
+    border-radius: 11px;
+  }
+
+  .otp-input {
+    font-size: 1.28rem;
+  }
+
+  .btn {
+    padding: 0.68rem 0.75rem;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-height: 640px) {
+  .glass-card {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Accessibility: Reduced Motion Support
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .glass-card,
+  .glow-orb,
+  .liquid-shape,
+  .bubble,
+  .glass-card__sheen {
+    animation: none !important;
+  }
+
+  .glass-card::before {
+    animation: none !important;
+  }
+}
